@@ -1,0 +1,34 @@
+{
+  "worktrees": {
+    "wt-1778032547551-1": {
+      "branch": "thirsty-helicopter",
+      "path": "e:\\胖爷开发\\buddyDB\\.kilo\\worktrees\\thirsty-helicopter",
+      "parentBranch": "新项目3",
+      "createdAt": "2026-05-06T01:55:47.551Z",
+      "remote": "origin"
+    }
+  },
+  "sessions": {
+    "ses_2050067efffe9vKEldOzkfjLY0": {
+      "worktreeId": "wt-1778032547551-1",
+      "createdAt": "2026-05-06T01:55:47.866Z"
+    },
+    "ses_204d0437cffe2NRFhCfy7PPsoz": {
+      "worktreeId": "wt-1778032547551-1",
+      "createdAt": "2026-05-06T02:48:22.947Z"
+    }
+  },
+  "tabOrder": {
+    "local": [
+      "pending:1"
+    ],
+    "wt-1778032547551-1": [
+      "ses_2050067efffe9vKEldOzkfjLY0",
+      "ses_204d0437cffe2NRFhCfy7PPsoz"
+    ]
+  },
+  "worktreeOrder": [
+    "wt-1778032547551-1"
+  ],
+  "sessionsCollapsed": true
+}
