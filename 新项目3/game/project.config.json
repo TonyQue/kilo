@@ -1,0 +1,33 @@
+{
+  "description": "棋魂战场 - 微信小游戏",
+  "compileType": "game",
+  "appid": "wxb0715722b51fca2c",
+  "projectname": "棋魂战场",
+  "libVersion": "2.25.0",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": true,
+    "useMultiFrameRuntime": true,
+    "useApiHook": true,
+    "useApiHostProcess": true,
+    "useIsolateContext": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {
+    "game": {
+      "list": []
+    }
+  },
+  "editorSetting": {
+    "syntaxHint": true,
+    "eol": "LF"
+  }
+}

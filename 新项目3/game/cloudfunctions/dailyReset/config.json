@@ -1,0 +1,14 @@
+{
+  "triggers": [
+    {
+      "name": "dailyResetTrigger",
+      "type": "timer",
+      "config": "0 0 0 * * * *"
+    },
+    {
+      "name": "weeklyResetTrigger",
+      "type": "timer",
+      "config": "0 0 0 * * 1 *"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+const PIECES_DATA = [
+  { id: 'F-C01', name: '烈焰新兵', race: 'fire', rarity: 'common', attackType: 'melee', hp: 85, atk: 18, def: 8, mov: 3, attackRange: 1, desc: '身披红色军服的新兵，手持燃烧的制式长剑，目光坚定' },
+  { id: 'F-C02', name: '火焰投掷手', race: 'fire', rarity: 'common', attackType: 'ranged', hp: 80, atk: 20, def: 5, mov: 3, attackRange: [2, 3], desc: '将石块投入火盆后投出的火焰弹，战术支援单位' },
+  { id: 'F-C03', name: '燃烧步兵', race: 'fire', rarity: 'common', attackType: 'melee', hp: 95, atk: 16, def: 12, mov: 2, attackRange: 1, desc: '身披厚重铠甲的重装步兵，盔甲刻有火焰纹路' },
+  { id: 'F-C04', name: '烈焰弓手', race: 'fire', rarity: 'common', attackType: 'ranged', hp: 75, atk: 22, def: 6, mov: 3, attackRange: [2, 4], desc: '火焰附魔的弓箭手，每支箭矢都带有火星' },
+  { id: 'F-C05', name: '火药工兵', race: 'fire', rarity: 'common', attackType: 'melee', hp: 90, atk: 20, def: 8, mov: 2, attackRange: 1, desc: '携带燃烧弹的工兵，可引发范围灼烧' },
+  { id: 'F-C06', name: '灰烬斥候', race: 'fire', rarity: 'common', attackType: 'melee', hp: 80, atk: 22, def: 5, mov: 4, attackRange: 1, desc: '轻装斥候，以速度著称，常潜入敌后纵火' },
+  { id: 'F-R01', name: '烈焰班长', race: 'fire', rarity: 'rare', attackType: 'melee', hp: 110, atk: 26, def: 15, mov: 3, attackRange: 1, desc: '身经百战的班长，火焰战刀横扫千军' },
+  { id: 'F-R02', name: '火焰法师', race: 'fire', rarity: 'rare', attackType: 'ranged', hp: 100, atk: 30, def: 10, mov: 2, attackRange: [2, 4], desc: '掌握火焰魔法的法师，释放烈焰风暴' },
+  { id: 'F-R03', name: '焚烬游侠', race: 'fire', rarity: 'rare', attackType: 'melee', hp: 105, atk: 28, def: 12, mov: 4, attackRange: 1, desc: '高速移动的火焰刺客，杀人于无形' },
+  { id: 'F-E01', name: '烈焰队长', race: 'fire', rarity: 'epic', attackType: 'melee', hp: 130, atk: 34, def: 20, mov: 3, attackRange: 1, desc: '烈焰军团的精英队长，战旗所指，烈焰所向' },
+  { id: 'F-E02', name: '炎龙骑士', race: 'fire', rarity: 'epic', attackType: 'melee', hp: 135, atk: 36, def: 18, mov: 3, attackRange: 1, desc: '骑乘火龙的骑士，龙焰与人焰交织成毁灭之舞' },
+  { id: 'F-L01', name: '烈焰统领', race: 'fire', rarity: 'legendary', attackType: 'melee', hp: 155, atk: 42, def: 25, mov: 3, attackRange: 1, desc: '烈焰军团至高统帅，身披凤凰羽翼披风，号令烈焰，焚尽一切' },
+  { id: 'Fr-C01', name: '寒霜新兵', race: 'frost', rarity: 'common', attackType: 'melee', hp: 88, atk: 16, def: 10, mov: 3, attackRange: 1, desc: '身着冰蓝色轻甲的新兵，武器附有寒霜' },
+  { id: 'Fr-C02', name: '冰霜投石手', race: 'frost', rarity: 'common', attackType: 'ranged', hp: 82, atk: 18, def: 6, mov: 3, attackRange: [2, 3], desc: '投掷冰石的支援兵，每块石头都裹挟寒气' },
+  { id: 'Fr-C03', name: '霜冻重步', race: 'frost', rarity: 'common', attackType: 'melee', hp: 98, atk: 14, def: 14, mov: 2, attackRange: 1, desc: '身披厚重冰甲的重装步兵，步伐缓慢但坚不可摧' },
+  { id: 'Fr-C04', name: '寒冰弓手', race: 'frost', rarity: 'common', attackType: 'ranged', hp: 78, atk: 20, def: 7, mov: 3, attackRange: [2, 4], desc: '冰晶弓箭手，箭矢命中即带来刺骨寒意' },
+  { id: 'Fr-C05', name: '冰晶工兵', race: 'frost', rarity: 'common', attackType: 'melee', hp: 92, atk: 18, def: 10, mov: 2, attackRange: 1, desc: '设置冰霜陷阱的工兵，可减缓敌人脚步' },
+  { id: 'Fr-C06', name: '寒风斥候', race: 'frost', rarity: 'common', attackType: 'melee', hp: 82, atk: 20, def: 6, mov: 4, attackRange: 1, desc: '身法轻盈的侦察兵，踏雪无痕' },
+  { id: 'Fr-R01', name: '霜冻班长', race: 'frost', rarity: 'rare', attackType: 'melee', hp: 112, atk: 24, def: 16, mov: 3, attackRange: 1, desc: '经验丰富的班长，挥舞冰霜战斧' },
+  { id: 'Fr-R02', name: '寒冰法师', race: 'frost', rarity: 'rare', attackType: 'ranged', hp: 102, atk: 28, def: 12, mov: 2, attackRange: [2, 4], desc: '操控寒冰魔法的法师，冰封千里' },
+  { id: 'Fr-R03', name: '冰霜游侠', race: 'frost', rarity: 'rare', attackType: 'melee', hp: 108, atk: 26, def: 14, mov: 4, attackRange: 1, desc: '冰原上的猎手，来去如风' },
+  { id: 'Fr-E01', name: '寒霜队长', race: 'frost', rarity: 'epic', attackType: 'melee', hp: 132, atk: 32, def: 21, mov: 3, attackRange: 1, desc: '寒霜军团的精英队长，麾下士兵皆能征善战' },
+  { id: 'Fr-E02', name: '冰霜龙骑', race: 'frost', rarity: 'epic', attackType: 'melee', hp: 138, atk: 34, def: 20, mov: 3, attackRange: 1, desc: '骑乘冰霜龙的骑士，呼出的气息都能冻结敌人' },
+  { id: 'Fr-L01', name: '冰霜统领', race: 'frost', rarity: 'legendary', attackType: 'melee', hp: 158, atk: 40, def: 27, mov: 3, attackRange: 1, desc: '寒霜军团至高统帅，掌控永冻之力，所到之处尽成冰原' },
+  { id: 'S-C01', name: '风语新兵', race: 'storm', rarity: 'common', attackType: 'melee', hp: 82, atk: 20, def: 6, mov: 4, attackRange: 1, desc: '身披轻装的迅捷新兵，如风般来去' },
+  { id: 'S-C02', name: '雷鸣投掷手', race: 'storm', rarity: 'common', attackType: 'ranged', hp: 78, atk: 22, def: 4, mov: 4, attackRange: [2, 3], desc: '投掷闪电光球的支援兵，闪电在指尖跳跃' },
+  { id: 'S-C03', name: '风暴步兵', race: 'storm', rarity: 'common', attackType: 'melee', hp: 92, atk: 18, def: 10, mov: 3, attackRange: 1, desc: '善用风暴力量的步兵，身法轻盈' },
+  { id: 'S-C04', name: '闪电弓手', race: 'storm', rarity: 'common', attackType: 'ranged', hp: 75, atk: 24, def: 5, mov: 4, attackRange: [2, 4], desc: '箭矢携带闪电的弓手，一箭如雷' },
+  { id: 'S-C05', name: '疾风电工', race: 'storm', rarity: 'common', attackType: 'melee', hp: 85, atk: 20, def: 8, mov: 4, attackRange: 1, desc: '精通雷电的工兵，可为队友加速' },
+  { id: 'S-C06', name: '雷霆斥候', race: 'storm', rarity: 'common', attackType: 'melee', hp: 78, atk: 22, def: 5, mov: 5, attackRange: 1, desc: '速度最快的斥候，来无影去无踪' },
+  { id: 'S-R01', name: '风暴班长', race: 'storm', rarity: 'rare', attackType: 'melee', hp: 106, atk: 28, def: 14, mov: 4, attackRange: 1, desc: '速度与力量的结合，班中之王' },
+  { id: 'S-R02', name: '雷云法师', race: 'storm', rarity: 'rare', attackType: 'ranged', hp: 98, atk: 32, def: 10, mov: 3, attackRange: [2, 4], desc: '召唤雷云的法师，电闪雷鸣' },
+  { id: 'S-R03', name: '风刃游侠', race: 'storm', rarity: 'rare', attackType: 'melee', hp: 102, atk: 30, def: 12, mov: 5, attackRange: 1, desc: '以风为刃的刺客，杀人于瞬息之间' },
+  { id: 'S-E01', name: '风暴队长', race: 'storm', rarity: 'epic', attackType: 'melee', hp: 128, atk: 36, def: 18, mov: 4, attackRange: 1, desc: '风暴军团的精英队长，如飓风般席卷战场' },
+  { id: 'S-E02', name: '雷霆龙骑', race: 'storm', rarity: 'epic', attackType: 'melee', hp: 132, atk: 38, def: 16, mov: 4, attackRange: 1, desc: '骑乘雷龙的骑士，所到之处电闪雷鸣' },
+  { id: 'S-L01', name: '风暴统领', race: 'storm', rarity: 'legendary', attackType: 'melee', hp: 152, atk: 44, def: 22, mov: 4, attackRange: 1, desc: '风暴军团至高统帅，掌控雷霆之力，一念之间，风云变色' },
+  { id: 'St-C01', name: '岩甲新兵', race: 'stone', rarity: 'common', attackType: 'melee', hp: 100, atk: 14, def: 12, mov: 2, attackRange: 1, desc: '身披石甲的新兵，稳如磐石' },
+  { id: 'St-C02', name: '滚石投掷手', race: 'stone', rarity: 'common', attackType: 'ranged', hp: 88, atk: 16, def: 8, mov: 2, attackRange: [2, 3], desc: '投掷岩石的支援兵，每块石头都重若千钧' },
+  { id: 'St-C03', name: '磐石重步', race: 'stone', rarity: 'common', attackType: 'melee', hp: 110, atk: 12, def: 16, mov: 2, attackRange: 1, desc: '坚不可摧的重装步兵，一步一个脚印' },
+  { id: 'St-C04', name: '裂地弓手', race: 'stone', rarity: 'common', attackType: 'ranged', hp: 85, atk: 18, def: 10, mov: 2, attackRange: [2, 3], desc: '箭矢沉重的弓手，每一箭都像石块坠落' },
+  { id: 'St-C05', name: '土垒工兵', race: 'stone', rarity: 'common', attackType: 'melee', hp: 95, atk: 15, def: 14, mov: 2, attackRange: 1, desc: '擅长构筑防御工事的工兵' },
+  { id: 'St-C06', name: '碎石斥候', race: 'stone', rarity: 'common', attackType: 'melee', hp: 88, atk: 17, def: 9, mov: 3, attackRange: 1, desc: '身披轻甲的侦察兵，虽不敏捷但洞察敏锐' },
+  { id: 'St-R01', name: '岩盾班长', race: 'stone', rarity: 'rare', attackType: 'melee', hp: 118, atk: 20, def: 18, mov: 2, attackRange: 1, desc: '以防守见长的班长，是队伍的中流砥柱' },
+  { id: 'St-R02', name: '大地法师', race: 'stone', rarity: 'rare', attackType: 'ranged', hp: 105, atk: 24, def: 14, mov: 2, attackRange: [2, 3], desc: '操控大地的法师，召唤岩刺从地下突起' },
+  { id: 'St-R03', name: '山岳游侠', race: 'stone', rarity: 'rare', attackType: 'melee', hp: 112, atk: 22, def: 16, mov: 3, attackRange: 1, desc: '来自山区的游侠，坚韧不拔' },
+  { id: 'St-E01', name: '磐石队长', race: 'stone', rarity: 'epic', attackType: 'melee', hp: 138, atk: 26, def: 22, mov: 2, attackRange: 1, desc: '磐石军团的精英队长，铜墙铁壁' },
+  { id: 'St-E02', name: '熔岩龙骑', race: 'stone', rarity: 'epic', attackType: 'melee', hp: 142, atk: 28, def: 20, mov: 2, attackRange: 1, desc: '骑乘熔岩龙的骑士，攻守兼备' },
+  { id: 'St-L01', name: '磐石统领', race: 'stone', rarity: 'legendary', attackType: 'melee', hp: 160, atk: 32, def: 28, mov: 2, attackRange: 1, desc: '磐石军团至高统帅，山崩于前而色不变，引领胜利' },
+  { id: 'N-C01', name: '绿芽新兵', race: 'nature', rarity: 'common', attackType: 'melee', hp: 90, atk: 16, def: 8, mov: 3, attackRange: 1, desc: '刚刚入伍的新兵，如初生的嫩芽' },
+  { id: 'N-C02', name: '荆棘投掷手', race: 'nature', rarity: 'common', attackType: 'ranged', hp: 85, atk: 18, def: 6, mov: 3, attackRange: [2, 3], desc: '投掷荆棘球的支援兵，带有减速效果' },
+  { id: 'N-C03', name: '树皮步兵', race: 'nature', rarity: 'common', attackType: 'melee', hp: 100, atk: 14, def: 12, mov: 2, attackRange: 1, desc: '皮肤如树皮般坚韧的重装步兵' },
+  { id: 'N-C04', name: '藤蔓弓手', race: 'nature', rarity: 'common', attackType: 'ranged', hp: 82, atk: 20, def: 7, mov: 3, attackRange: [2, 4], desc: '箭矢缠绕藤蔓的弓手，可束缚敌人' },
+  { id: 'N-C05', name: '花园工兵', race: 'nature', rarity: 'common', attackType: 'melee', hp: 92, atk: 15, def: 10, mov: 3, attackRange: 1, desc: '擅长种植治愈之花的工兵' },
+  { id: 'N-C06', name: '落叶斥候', race: 'nature', rarity: 'common', attackType: 'melee', hp: 85, atk: 18, def: 7, mov: 4, attackRange: 1, desc: '与森林融为一体的侦察兵' },
+  { id: 'N-R01', name: '翠林班长', race: 'nature', rarity: 'rare', attackType: 'melee', hp: 112, atk: 22, def: 14, mov: 3, attackRange: 1, desc: '守护森林的班长，治愈与战斗并存' },
+  { id: 'N-R02', name: '自然法师', race: 'nature', rarity: 'rare', attackType: 'ranged', hp: 105, atk: 26, def: 10, mov: 3, attackRange: [2, 4], desc: '掌控自然之力的法师，万物生长' },
+  { id: 'N-R03', name: '森林游侠', race: 'nature', rarity: 'rare', attackType: 'melee', hp: 108, atk: 24, def: 12, mov: 4, attackRange: 1, desc: '与动物为友的游侠，箭无虚发' },
+  { id: 'N-E01', name: '翠林队长', race: 'nature', rarity: 'epic', attackType: 'melee', hp: 132, atk: 28, def: 18, mov: 3, attackRange: 1, desc: '翠林军团的精英队长，生命之力的传承者' },
+  { id: 'N-E02', name: '翡翠龙骑', race: 'nature', rarity: 'epic', attackType: 'melee', hp: 136, atk: 30, def: 16, mov: 3, attackRange: 1, desc: '骑乘翡翠龙的骑士，自然的守护者' },
+  { id: 'N-L01', name: '翠林统领', race: 'nature', rarity: 'legendary', attackType: 'melee', hp: 155, atk: 34, def: 22, mov: 3, attackRange: 1, desc: '翠林军团至高统帅，生命之树在人间的代言人' },
+  { id: 'Sh-C01', name: '暗影新兵', race: 'shadow', rarity: 'common', attackType: 'melee', hp: 78, atk: 22, def: 5, mov: 4, attackRange: 1, desc: '从阴影中走出的新兵，眼神冷漠' },
+  { id: 'Sh-C02', name: '暗镖手', race: 'shadow', rarity: 'common', attackType: 'ranged', hp: 72, atk: 24, def: 4, mov: 4, attackRange: [2, 3], desc: '投掷淬毒暗镖的支援兵，伤口难以愈合' },
+  { id: 'Sh-C03', name: '黑刃步兵', race: 'shadow', rarity: 'common', attackType: 'melee', hp: 88, atk: 20, def: 8, mov: 3, attackRange: 1, desc: '挥舞黑色短刃的步兵，出招凌厉' },
+  { id: 'Sh-C04', name: '暗夜弓手', race: 'shadow', rarity: 'common', attackType: 'ranged', hp: 70, atk: 26, def: 4, mov: 4, attackRange: [2, 4], desc: '在黑暗中也能精准射击的弓手' },
+  { id: 'Sh-C05', name: '幽动工兵', race: 'shadow', rarity: 'common', attackType: 'melee', hp: 82, atk: 22, def: 6, mov: 4, attackRange: 1, desc: '布置陷阱的工兵，敌人步步惊心' },
+  { id: 'Sh-C06', name: '暗影斥候', race: 'shadow', rarity: 'common', attackType: 'melee', hp: 75, atk: 24, def: 4, mov: 5, attackRange: 1, desc: '最隐秘的侦察兵，如鬼魅般存在' },
+  { id: 'Sh-R01', name: '暗影班长', race: 'shadow', rarity: 'rare', attackType: 'melee', hp: 100, atk: 30, def: 10, mov: 4, attackRange: 1, desc: '暗影军团的骨干，杀人于无声' },
+  { id: 'Sh-R02', name: '幽冥法师', race: 'shadow', rarity: 'rare', attackType: 'ranged', hp: 95, atk: 34, def: 8, mov: 3, attackRange: [2, 4], desc: '召唤幽冥之力的法师，吞噬光明' },
+  { id: 'Sh-R03', name: '夜刃游侠', race: 'shadow', rarity: 'rare', attackType: 'melee', hp: 98, atk: 32, def: 8, mov: 5, attackRange: 1, desc: '夜色中的杀手，一击必杀' },
+  { id: 'Sh-E01', name: '暗影队长', race: 'shadow', rarity: 'epic', attackType: 'melee', hp: 120, atk: 38, def: 14, mov: 4, attackRange: 1, desc: '暗影军团的精英队长，行动如鬼魅' },
+  { id: 'Sh-E02', name: '虚空龙骑', race: 'shadow', rarity: 'epic', attackType: 'melee', hp: 125, atk: 40, def: 12, mov: 4, attackRange: 1, desc: '骑乘虚空龙的骑士，撕裂空间' },
+  { id: 'Sh-L01', name: '暗影统领', race: 'shadow', rarity: 'legendary', attackType: 'melee', hp: 145, atk: 45, def: 18, mov: 4, attackRange: 1, desc: '暗影军团至高统帅，黑暗的主宰，裁决生死' }
+];
+
+const RACE_PIECES = {};
+for (const p of PIECES_DATA) {
+  if (!RACE_PIECES[p.race]) RACE_PIECES[p.race] = [];
+  RACE_PIECES[p.race].push(p);
+}
+
+const PIECES_BY_ID = {};
+for (const p of PIECES_DATA) {
+  PIECES_BY_ID[p.id] = p;
+}
+
+module.exports = { PIECES_DATA, RACE_PIECES, PIECES_BY_ID };
