@@ -1,6 +1,8 @@
 const MapGenerator = require('./map-generator');
 const AISystem = require('./ai-system');
 const RaceEffects = require('./race-effects');
+const EquipmentCore = require('./equipment-core');
+const EquipmentEffects = require('./equipment-effects');
 const { RACE_COUNTERS, BATTLE, DAMAGE_FORMULA, TERRAIN_DEBUFFS } = require('../utils/constants');
 const { RACE_TALENTS } = require('../utils/constants');
 const { randomInt, shuffleArray, getDistance } = require('../utils/array-utils');
@@ -10,6 +12,8 @@ class BattleCore {
     this.mapGen = new MapGenerator();
     this.ai = new AISystem();
     this.raceEffects = new RaceEffects();
+    this.equipmentCore = new EquipmentCore();
+    this.equipmentEffects = new EquipmentEffects();
   }
 
   createBattle(playerPieces, rankTier, mapSize, terrainType) {
@@ -30,6 +34,16 @@ class BattleCore {
     }
 
     const enemyCombatants = this.ai.generateAITeam(rankTier || 0, playerPieces.map(p => p.race));
+
+    const aiEquipment = this.equipmentCore.generateAIEquipment(rankTier || 0);
+    for (const ec of enemyCombatants) {
+      const eqCount = Math.min(aiEquipment.length, Math.floor(Math.random() * 3) + 1);
+      ec.equipment = [];
+      for (let ei = 0; ei < eqCount && ei < aiEquipment.length; ei++) {
+        ec.equipment.push({ ...aiEquipment[ei] });
+      }
+      this.equipmentCore.applyEffectsToCombatant(ec, ec.equipment);
+    }
 
     const positions = [...deployPosEnemy];
     enemyCombatants.forEach((e, i) => {
@@ -106,14 +120,19 @@ class BattleCore {
       armorUp: 0,
       attackUp: 0,
       moveBuff: 0,
-      aiPreset: 'balanced',
+      aiPreset: (piece.aiConfig && piece.aiConfig.preset) || 'balanced',
+      aiConfig: piece.aiConfig ? { ...piece.aiConfig } : null,
       roundsSurvived: 0
     };
+
+    this.equipmentCore.applyEffectsToCombatant(combatant, piece.equipment);
+    return combatant;
   }
 
   addRaceTalents(units) {
     for (const u of units) {
       this.raceEffects.onBattleStart(u);
+      this.equipmentEffects.onBattleStart(u);
     }
   }
 
@@ -173,9 +192,9 @@ class BattleCore {
     if (enemies.length === 0) return;
 
     const turnStartEffects = this.raceEffects.onTurnStart(unit, battleState);
-    for (const e of turnStartEffects) {
-      battleState.actionLog.push(e);
-    }
+    for (const e of turnStartEffects) battleState.actionLog.push(e);
+    const equipTurnStartEffects = this.equipmentEffects.onTurnStart(unit, battleState);
+    for (const e of equipTurnStartEffects) battleState.actionLog.push(e);
     if (!unit.alive) return;
 
     const target = this.ai.decideTarget(unit, allies, enemies, unit.aiPreset, battleState);
@@ -252,21 +271,32 @@ class BattleCore {
     }
 
     const beforeEffects = this.raceEffects.beforeAttack(attacker, defender);
+    const equipBeforeEffects = this.equipmentEffects.beforeAttack(attacker, defender);
+    const allBefore = beforeEffects.concat(equipBeforeEffects);
     let skillMultiplier = 1.0;
     let extraFlatDmg = 0;
     let isCrit = false;
     let critMultiplier = 1.0;
 
-    for (const eff of beforeEffects) {
+    for (const eff of allBefore) {
       if (eff.type === 'crit') { isCrit = true; critMultiplier = eff.value; }
       if (eff.type === 'talent_fire') extraFlatDmg += eff.value;
       if (eff.type === 'talent_shadow') { isCrit = true; critMultiplier = eff.value; }
+      if (eff.type === 'execute') { extraFlatDmg += 9999; }
+      if (eff.type === 'backstab') { isCrit = true; critMultiplier = (critMultiplier || 1) * eff.value; }
+      if (eff.type === 'true_damage') { extraFlatDmg += eff.value; }
+      if (eff.type === 'silence') { defender.silenceDuration = Math.max(defender.silenceDuration || 0, eff.duration || 1); }
+      if (eff.type === 'stun') { defender.stunDuration = Math.max(defender.stunDuration || 0, eff.duration || 1); }
+      if (eff.type === 'low_hp_bonus' || eff.type === 'giant_form') { skillMultiplier *= eff.value; }
     }
+
+    attacker._lastAttackWasCrit = isCrit;
 
     if (attacker.attackUp > 0) skillMultiplier += attacker.attackUp * 0.10;
 
-    const defAfterArmor = Math.max(0, defender.def - (attacker.armorUp || 0) * 3);
-    let defReduction = defAfterArmor / (defAfterArmor + 100);
+    const armorPen = attacker.armorPen || 0;
+    const effectiveDef = Math.max(0, defender.def - (attacker.armorUp || 0) * 3 - armorPen * defender.def);
+    let defReduction = effectiveDef / (effectiveDef + 100);
     defReduction = Math.min(defReduction, DAMAGE_FORMULA.DEFENSE_REDUCTION_CAP);
 
     let finalMultiplier = 1.0;
@@ -281,11 +311,25 @@ class BattleCore {
     let damage = Math.round(attacker.atk * skillMultiplier * (1 - defReduction) * finalMultiplier * critMultiplier + extraFlatDmg);
     damage = Math.max(1, damage);
 
+    if (!isCrit && attacker.race === 'shadow' && defender.shield <= 0) {
+      const unaware = !defender.buffs?.some(b => b.type === 'aware');
+      if (unaware) damage = Math.round(damage * 1.50);
+    }
+
     if (defender.race === 'stone' && damage > defender.maxHp * 0.15) {
       damage = Math.round(damage * 0.70);
     }
 
     const defendResult = this.raceEffects.onDefend(defender, attacker, damage, battleState);
+    let equipDefendResult = this.equipmentEffects.onDefend(defender, attacker, damage, battleState);
+    if (equipDefendResult) {
+      if (equipDefendResult.damage !== undefined) damage = equipDefendResult.damage;
+      if (equipDefendResult.prevented) {
+        for (const eff of equipDefendResult.effects) battleState.actionLog.push(eff);
+        return 0;
+      }
+      for (const eff of equipDefendResult.effects) battleState.actionLog.push(eff);
+    }
     if (defendResult) {
       if (defendResult.prevented) {
         for (const eff of defendResult.effects) battleState.actionLog.push(eff);
@@ -324,10 +368,16 @@ class BattleCore {
 
       const deathEffects = this.raceEffects.onDeath(defender, battleState.allUnits.filter(u => u.side === defender.side), battleState);
       for (const eff of deathEffects) battleState.actionLog.push(eff);
+
+      const equipDeathEffects = this.equipmentEffects.onDeath(defender, battleState.allUnits.filter(u => u.side === defender.side), battleState);
+      for (const eff of equipDeathEffects) battleState.actionLog.push(eff);
     }
 
     const afterEffects = this.raceEffects.afterAttack(attacker, defender, damage, battleState);
     for (const eff of afterEffects) battleState.actionLog.push(eff);
+
+    const equipAfterEffects = this.equipmentEffects.afterAttack(attacker, defender, damage, battleState);
+    for (const eff of equipAfterEffects) battleState.actionLog.push(eff);
 
     return damage;
   }

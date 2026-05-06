@@ -5,5 +5,39 @@
     "connectSocket": 5000,
     "uploadFile": 15000,
     "downloadFile": 15000
+  },
+  "subpackages": [
+    {
+      "name": "battle",
+      "root": "subpackage-battle/",
+      "pages": [
+        "pages/battle-view",
+        "pages/battle-result"
+      ],
+      "independent": true
+    },
+    {
+      "name": "gacha",
+      "root": "subpackage-gacha/",
+      "pages": [
+        "pages/gacha-main",
+        "pages/gacha-collection"
+      ],
+      "independent": true
+    },
+    {
+      "name": "social",
+      "root": "subpackage-social/",
+      "pages": [
+        "pages/ranking",
+        "pages/friends"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index": {
+      "network": "all",
+      "packages": ["battle", "gacha"]
+    }
   }
 }

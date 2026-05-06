@@ -103,8 +103,21 @@ class AISystem {
     return skills;
   }
 
-  decideTarget(unit, allies, enemies, preset, battleState) {
+  _getEffectiveConfig(unit, preset) {
     const cfg = this.getPreset(preset || 'balanced');
+    if (unit.aiConfig) {
+      return {
+        target: unit.aiConfig.target || cfg.target,
+        movement: unit.aiConfig.movement || cfg.movement,
+        skillUse: unit.aiConfig.skillUse || cfg.skillUse,
+        tendency: unit.aiConfig.tendency || cfg.tendency
+      };
+    }
+    return cfg;
+  }
+
+  decideTarget(unit, allies, enemies, preset, battleState) {
+    const cfg = this._getEffectiveConfig(unit, preset);
     const strategy = cfg.target;
 
     const validEnemies = enemies.filter(e => e.alive);
@@ -135,7 +148,7 @@ class AISystem {
   }
 
   decideMovement(unit, target, allies, enemies, preset, mapData) {
-    const cfg = this.getPreset(preset || 'balanced');
+    const cfg = this._getEffectiveConfig(unit, preset);
     const strategy = cfg.movement;
     const atkRange = Array.isArray(unit.attackRange) ? unit.attackRange[1] : unit.attackRange;
 
@@ -233,7 +246,7 @@ class AISystem {
   }
 
   decideSkillUse(unit, target, preset) {
-    const cfg = this.getPreset(preset || 'balanced');
+    const cfg = this._getEffectiveConfig(unit, preset);
     const strategy = cfg.skillUse;
 
     const usableSkills = unit.skills.filter(s => {
@@ -262,7 +275,7 @@ class AISystem {
   }
 
   decideAttackTendency(unit, currentTarget, enemies, preset) {
-    const cfg = this.getPreset(preset || 'balanced');
+    const cfg = this._getEffectiveConfig(unit, preset);
     const tendency = cfg.tendency;
 
     switch (tendency) {

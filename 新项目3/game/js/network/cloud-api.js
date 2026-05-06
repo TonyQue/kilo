@@ -214,12 +214,15 @@ async function saveUserDataIncremental(fields, pieces) {
     }
   }
 
+  if (fields && fields.equipment) {
+    payload.equipment = fields.equipment;
+  }
+
   if (pieces && pieces.length > 0) {
     payload.pieces = pieces.map(p => ({
       instanceId: p.instanceId,
       templateId: p.templateId,
       name: p.name,
-      race: p.race,
       rarity: p.rarity,
       level: p.level,
       exp: p.exp,
@@ -302,6 +305,7 @@ module.exports = {
   isOnline,
   getLastSyncTime,
   setStorageSafe,
+  _callFunction,
   STORAGE_KEY_USER,
   STORAGE_KEY_QUEUE
 };

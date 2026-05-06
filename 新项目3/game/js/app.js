@@ -7,9 +7,11 @@ const BattleResultUI = require('./ui/battle-result');
 const TaskUI = require('./ui/task-ui');
 const RankUI = require('./ui/rank-ui');
 const SettingsUI = require('./ui/settings-ui');
+const EquipmentUI = require('./ui/equipment-ui');
 const PieceCore = require('./core/piece-core');
 const GachaCore = require('./core/gacha-core');
 const BattleCore = require('./core/battle-core');
+const EquipmentCore = require('./core/equipment-core');
 const RankSystem = require('./systems/rank-system');
 const TaskSystem = require('./systems/task-system');
 const SeasonSystem = require('./systems/season-system');
@@ -23,6 +25,7 @@ const App = {
   pieceCore: null,
   gachaCore: null,
   battleCore: null,
+  equipmentCore: null,
   rankSystem: null,
   taskSystem: null,
   seasonSystem: null,
@@ -53,6 +56,7 @@ const App = {
       this.pieceCore = new PieceCore();
       this.gachaCore = new GachaCore();
       this.battleCore = new BattleCore();
+      this.equipmentCore = new EquipmentCore();
       this.rankSystem = new RankSystem();
       this.taskSystem = new TaskSystem();
       this.seasonSystem = new SeasonSystem();
@@ -131,6 +135,11 @@ const App = {
     this.userData.rankTitle = this.rankSystem.getRankTitle(this.userData.rankScore);
     if (!this.userData._lastSyncTime) this.userData._lastSyncTime = 0;
 
+    this.taskSystem.init(this.userData);
+    this.taskSystem.onProgress((task) => {
+      console.log('[Task] 任务完成:', task.name);
+    });
+
     this.syncFromCloud();
   },
 
@@ -198,6 +207,7 @@ const App = {
       lives: p.lives,
       inHallOfFame: p.inHallOfFame || false,
       skills: p.skills || [],
+      equipment: p.equipment || [],
       battlesPlayed: p.battlesPlayed || 0,
       totalDamage: p.totalDamage || 0,
       totalKills: p.totalKills || 0
@@ -222,9 +232,15 @@ const App = {
   },
 
   saveUserDataLocal() {
+    const state = this.taskSystem.getSerializableState();
     const dataToSave = {
       ...this.userData,
-      pieces: this.ownedPieces
+      pieces: this.ownedPieces,
+      dailyTasks: state.dailyTasks,
+      weeklyTasks: state.weeklyTasks,
+      achievements: state.achievements,
+      _lastDailyReset: this.taskSystem._lastDailyReset,
+      _lastWeeklyReset: this.taskSystem._lastWeeklyReset
     };
     CloudAPI.setStorageSafe(CloudAPI.STORAGE_KEY_USER, JSON.stringify(dataToSave));
   },
@@ -255,7 +271,8 @@ const App = {
         openGacha: () => this.showGacha(),
         openPieces: () => this.showPieces(),
         openTasks: () => this.showTasks(),
-        openRanking: () => this.showRanking()
+        openRanking: () => this.showRanking(),
+        openEquipment: () => this.showEquipment()
       }),
       gacha: new GachaUI(this.renderer, {
         back: () => this.showMainMenu(),
@@ -286,9 +303,21 @@ const App = {
         back: () => this.showBattleResult(),
         nextRound: () => this.nextRound()
       }),
-      task: new TaskUI(this.renderer),
-      rank: new RankUI(this.renderer),
-      settings: new SettingsUI(this.renderer)
+      task: new TaskUI(this.renderer, {
+        back: () => this.showMainMenu()
+      }),
+      rank: new RankUI(this.renderer, {
+        back: () => this.showMainMenu(),
+        fetchRanking: () => CloudAPI.getRanking()
+      }),
+      settings: new SettingsUI(this.renderer),
+      equipment: new EquipmentUI(this.renderer, {
+        back: () => this.showMainMenu(),
+        refresh: () => this.showEquipment(),
+        onBuy: () => { this.saveUserData(); this.showEquipment(); },
+        onSell: () => { this.saveUserData(); this.showEquipment(); },
+        onEquip: () => { this.saveUserData(); this.showEquipment(); }
+      })
     };
   },
 
@@ -342,6 +371,11 @@ const App = {
       }
     }
 
+    const totalPulls = (this.userData.gachaPulls?.fire || 0) + (this.userData.gachaPulls?.frost || 0) +
+      (this.userData.gachaPulls?.storm || 0) + (this.userData.gachaPulls?.stone || 0) +
+      (this.userData.gachaPulls?.nature || 0) + (this.userData.gachaPulls?.shadow || 0);
+    this.taskSystem.checkGachaRelated(totalPulls, pieceTemplate.rarity === 'legendary');
+
     this.saveUserData();
 
     this.ui.gacha.startPullAnimation(() => {
@@ -370,14 +404,25 @@ const App = {
 
   showTasks() {
     this.currentUI = 'task';
-    this.ui.task.draw();
+    this.ui.task.draw(this.taskSystem, this.userData);
     this.renderer.setTapHandler((x, y) => { this.ui.task.handleTap(x, y); });
   },
 
   showRanking() {
     this.currentUI = 'rank';
-    this.ui.rank.draw();
-    this.renderer.setTapHandler((x, y) => { this.ui.rank.handleTap(x, y); });
+    CloudAPI.getRanking().then(data => {
+      this.ui.rank.draw(this.userData, data, this.rankSystem);
+      this.renderer.setTapHandler((x, y) => { this.ui.rank.handleTap(x, y); });
+    }).catch(() => {
+      this.ui.rank.draw(this.userData, null, this.rankSystem);
+      this.renderer.setTapHandler((x, y) => { this.ui.rank.handleTap(x, y); });
+    });
+  },
+
+  showEquipment() {
+    this.currentUI = 'equipment';
+    this.ui.equipment.draw(this.equipmentCore, this.userData, this.ownedPieces);
+    this.renderer.setTapHandler((x, y) => { this.ui.equipment.handleTap(x, y); });
   },
 
   startBattle() {
@@ -468,8 +513,10 @@ const App = {
     this.userData.gachaCoins += rewards.gachaCoins;
     this.userData.totalBattles = (this.userData.totalBattles || 0) + 1;
 
+    let allPlayerDied = true;
     for (const unit of battle.playerUnits) {
       if (unit.alive) {
+        allPlayerDied = false;
         const ownedPiece = this.ownedPieces.find(p => p.instanceId === unit.instanceId);
         if (ownedPiece) {
           const expGain = (unit.roundsSurvived || battle.round) * 5 + (battle.result === 'win' ? 15 : 0);
@@ -492,7 +539,41 @@ const App = {
     if (isWin) {
       this.tournament.wins++;
       this.userData.wins = (this.userData.wins || 0) + 1;
+      if (!this.userData.consecutiveWins) this.userData.consecutiveWins = 0;
+      this.userData.consecutiveWins++;
+      this.userData.consecutiveLosses = 0;
+    } else {
+      if (!this.userData.consecutiveLosses) this.userData.consecutiveLosses = 0;
+      this.userData.consecutiveLosses++;
+      this.userData.consecutiveWins = 0;
     }
+
+    const scoreChange = this.rankSystem.calcScoreChange(
+      isWin, battle.round, this.userData.consecutiveWins,
+      this.userData.totalBattles || 0, this.userData.rankScore || 0
+    );
+    this.userData.rankScore = Math.max(0, (this.userData.rankScore || 0) + scoreChange);
+
+    const roundsSurvived = battle.playerUnits.filter(u => u.alive).reduce((max, u) => Math.max(max, u.roundsSurvived || 0), 0);
+    this.taskSystem.checkBattleRelated(this.userData, battle, roundsSurvived, isWin, allPlayerDied && isWin);
+
+    let snatchReward = null;
+    if (isWin) {
+      snatchReward = this.equipmentCore.generateSnatchReward(this.rankSystem.getTier(this.userData.rankScore).index);
+      if (snatchReward) {
+        if (!this.userData.equipment) this.userData.equipment = [];
+        this.userData.equipment.push(snatchReward);
+      }
+    }
+
+    this.taskSystem.checkEquipmentRelated(this.equipmentCore.getOwnedCount(this.userData));
+    this.taskSystem.checkPieceRelated(
+      this.getOwnedCountByRace(),
+      this.getMaxPieceLevel(),
+      this.getHallOfFameCount(),
+      this.getTotalKills(),
+      this.getTotalDamage()
+    );
 
     this.saveUserDataLocal();
     this.syncAfterBattle(battle);
@@ -543,6 +624,34 @@ const App = {
     this.currentUI = 'battleResult';
   },
 
+  getOwnedCountByRace() {
+    const counts = { fire: 0, frost: 0, storm: 0, stone: 0, nature: 0, shadow: 0 };
+    for (const p of this.ownedPieces) {
+      if (counts[p.race] !== undefined) counts[p.race]++;
+    }
+    return counts;
+  },
+
+  getMaxPieceLevel() {
+    let max = 1;
+    for (const p of this.ownedPieces) {
+      if (p.level > max) max = p.level;
+    }
+    return max;
+  },
+
+  getHallOfFameCount() {
+    return this.ownedPieces.filter(p => p.inHallOfFame).length;
+  },
+
+  getTotalKills() {
+    return this.ownedPieces.reduce((s, p) => s + (p.totalKills || 0), 0);
+  },
+
+  getTotalDamage() {
+    return this.ownedPieces.reduce((s, p) => s + (p.totalDamage || 0), 0);
+  },
+
   bindInput() {
     if (typeof wx !== 'undefined') {
       wx.onKeyboardInput((res) => {
@@ -572,6 +681,15 @@ const App = {
         break;
       case 'battleResult':
         this.ui.battleResult.handleKey(key);
+        break;
+      case 'task':
+        this.ui.task.handleKey(key);
+        break;
+      case 'rank':
+        this.ui.rank.handleKey(key);
+        break;
+      case 'equipment':
+        this.ui.equipment.handleKey(key);
         break;
     }
   }

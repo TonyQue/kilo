@@ -31,8 +31,9 @@ class MainMenuUI {
       { text: '⚔️  开 始 战 斗', cb: 'startBattle', color: '#e94560' },
       { text: '🎲  扭    蛋', cb: 'openGacha', color: '#9b59b6' },
       { text: '👤  我的棋子', cb: 'openPieces', color: '#2980b9' },
-      { text: '📋  每日任务', cb: 'openTasks', color: '#27ae60' },
+      { text: '📋  任 务 中 心', cb: 'openTasks', color: '#27ae60' },
       { text: '🏆  排 行 榜', cb: 'openRanking', color: '#f39c12' },
+      { text: '🛡️  装 备 系 统', cb: 'openEquipment', color: '#e67e22' },
     ];
 
     for (const btn of mainBtns) {
@@ -42,7 +43,7 @@ class MainMenuUI {
     }
 
     y += 20;
-    r.drawText(`v0.1.0 | 微信小游戏`, r.width / 2, y, {
+    r.drawText(`v0.2.0 | 微信小游戏`, r.width / 2, y, {
       color: '#555', size: 12, align: 'center'
     });
 
@@ -68,8 +69,9 @@ class MainMenuUI {
       '  [1] ⚔️  开始战斗',
       '  [2] 🎲  扭蛋',
       '  [3] 👤  我的棋子',
-      '  [4] 📋  每日任务',
+      '  [4] 📋  任务中心',
       '  [5] 🏆  排行榜',
+      '  [6] 🛡️  装备系统',
       '',
       '═══════════════════════════════════════',
       '',
@@ -97,7 +99,8 @@ class MainMenuUI {
       '2': 'openGacha',
       '3': 'openPieces',
       '4': 'openTasks',
-      '5': 'openRanking'
+      '5': 'openRanking',
+      '6': 'openEquipment'
     };
     const action = actions[key];
     if (action && this.callbacks[action]) {

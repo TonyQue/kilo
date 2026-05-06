@@ -1,26 +1,10 @@
 {
-  "worktrees": {
-    "wt-1778076865447-2": {
-      "branch": "gusty-constellation",
-      "path": "e:\\DB\\Kilo_DB\\new1\\kilo\\.kilo\\worktrees\\gusty-constellation",
-      "parentBranch": "main",
-      "createdAt": "2026-05-06T14:14:25.447Z",
-      "remote": "origin"
-    }
-  },
-  "sessions": {
-    "ses_2025c2b9bffe0uTay4y6fvymZn": {
-      "worktreeId": "wt-1778076865447-2",
-      "createdAt": "2026-05-06T14:14:26.050Z"
-    }
-  },
+  "worktrees": {},
+  "sessions": {},
   "tabOrder": {
     "local": [
       "pending:1"
     ]
   },
-  "worktreeOrder": [
-    "wt-1778076865447-2"
-  ],
   "sessionsCollapsed": true
 }
