@@ -1,26 +1,34 @@
 {
   "worktrees": {
-    "wt-1778076865447-2": {
-      "branch": "gusty-constellation",
-      "path": "e:\\DB\\Kilo_DB\\new1\\kilo\\.kilo\\worktrees\\gusty-constellation",
+    "wt-1778082221758-1": {
+      "branch": "classy-sight",
+      "path": "e:\\DB\\Kilo_DB\\P1\\kilo\\.kilo\\worktrees\\classy-sight",
       "parentBranch": "main",
-      "createdAt": "2026-05-06T14:14:25.447Z",
+      "createdAt": "2026-05-06T15:43:41.758Z",
       "remote": "origin"
     }
   },
   "sessions": {
-    "ses_2025c2b9bffe0uTay4y6fvymZn": {
-      "worktreeId": "wt-1778076865447-2",
-      "createdAt": "2026-05-06T14:14:26.050Z"
+    "ses_2020a6f9fffewz81Z1PIEl52u4": {
+      "worktreeId": "wt-1778082221758-1",
+      "createdAt": "2026-05-06T15:43:42.187Z"
+    },
+    "ses_20206bcb1ffeWkCUgiJ1dCvb2R": {
+      "worktreeId": "wt-1778082221758-1",
+      "createdAt": "2026-05-06T15:47:44.611Z"
     }
   },
   "tabOrder": {
     "local": [
       "pending:1"
+    ],
+    "wt-1778082221758-1": [
+      "ses_2020a6f9fffewz81Z1PIEl52u4",
+      "ses_20206bcb1ffeWkCUgiJ1dCvb2R"
     ]
   },
   "worktreeOrder": [
-    "wt-1778076865447-2"
+    "wt-1778082221758-1"
   ],
   "sessionsCollapsed": true
 }
