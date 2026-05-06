@@ -7,7 +7,6 @@ const BattleResultUI = require('./ui/battle-result');
 const TaskUI = require('./ui/task-ui');
 const RankUI = require('./ui/rank-ui');
 const SettingsUI = require('./ui/settings-ui');
-const EquipmentUI = require('./ui/equipment-ui');
 const PieceCore = require('./core/piece-core');
 const GachaCore = require('./core/gacha-core');
 const BattleCore = require('./core/battle-core');
@@ -284,7 +283,9 @@ const App = {
       }),
       battlePrep: new BattlePrepUI(this.renderer, {
         back: () => this.showMainMenu(),
-        startBattle: (indices) => this.doBattle(indices)
+        startBattle: (indices) => this.doBattle(indices),
+        onPurchase: () => { this.saveUserData(); },
+        onEquip: () => { this.saveUserData(); }
       }),
       battleView: new BattleViewUI(this.renderer, {
         skip: () => {
@@ -310,14 +311,7 @@ const App = {
         back: () => this.showMainMenu(),
         fetchRanking: () => CloudAPI.getRanking()
       }),
-      settings: new SettingsUI(this.renderer),
-      equipment: new EquipmentUI(this.renderer, {
-        back: () => this.showMainMenu(),
-        refresh: () => this.showEquipment(),
-        onBuy: () => { this.saveUserData(); this.showEquipment(); },
-        onSell: () => { this.saveUserData(); this.showEquipment(); },
-        onEquip: () => { this.saveUserData(); this.showEquipment(); }
-      })
+      settings: new SettingsUI(this.renderer)
     };
   },
 
@@ -419,12 +413,6 @@ const App = {
     });
   },
 
-  showEquipment() {
-    this.currentUI = 'equipment';
-    this.ui.equipment.draw(this.equipmentCore, this.userData, this.ownedPieces);
-    this.renderer.setTapHandler((x, y) => { this.ui.equipment.handleTap(x, y); });
-  },
-
   startBattle() {
     this.tournament = {
       active: true,
@@ -438,7 +426,7 @@ const App = {
 
     const tempBattle = this.battleCore.createBattle([], this.userData.rankTier, this.tournament.mapSize);
 
-    this.ui.battlePrep.draw(this.ownedPieces, tempBattle, this.tournament);
+    this.ui.battlePrep.draw(this.ownedPieces, tempBattle, this.tournament, this.equipmentCore, this.userData);
     this.renderer.setTapHandler((x, y) => {
       this.ui.battlePrep.handleTap(x, y);
     });
@@ -471,8 +459,6 @@ const App = {
       return;
     }
 
-    const intervalTime = 3000 / (this.ui.battleView.speed || 1);
-
     const runNextRound = () => {
       if (battle.finished) {
         self.finishBattle();
@@ -486,11 +472,12 @@ const App = {
 
       if (!battle.finished) {
         self.ui.battleView.startAnimation(battle, () => {
-          self.battleTimer = setTimeout(runNextRound, intervalTime);
+          runNextRound();
         });
       } else {
-        const stopDelay = 500;
-        setTimeout(() => self.finishBattle(), stopDelay);
+        self.ui.battleView.startAnimation(battle, () => {
+          self.finishBattle();
+        });
       }
     };
 
@@ -605,7 +592,7 @@ const App = {
     this.currentUI = 'battlePrep';
 
     const tempBattle = this.battleCore.createBattle([], this.userData.rankTier, this.tournament.mapSize);
-    this.ui.battlePrep.draw(this.ownedPieces, tempBattle, this.tournament);
+    this.ui.battlePrep.draw(this.ownedPieces, tempBattle, this.tournament, this.equipmentCore, this.userData);
     this.renderer.setTapHandler((x, y) => {
       this.ui.battlePrep.handleTap(x, y);
     });
@@ -688,9 +675,7 @@ const App = {
       case 'rank':
         this.ui.rank.handleKey(key);
         break;
-      case 'equipment':
-        this.ui.equipment.handleKey(key);
-        break;
+
     }
   }
 };

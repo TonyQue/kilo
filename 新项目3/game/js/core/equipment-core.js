@@ -120,84 +120,14 @@ class EquipmentCore {
   applyEffectsToCombatant(combatant, equipmentList) {
     for (const eq of (equipmentList || [])) {
       const effect = eq.specialEffect;
-      if (!effect) continue;
+      if (effect) {
+        this._applySingleEffect(combatant, effect);
+      }
 
-      switch (effect.type) {
-        case 'critRate':
-          combatant.critRate = (combatant.critRate || 0) + effect.value;
-          break;
-        case 'dodgeChance':
-          combatant.dodgeChance = (combatant.dodgeChance || 0) + effect.value;
-          break;
-        case 'lifeSteal':
-          combatant.lifeSteal = (combatant.lifeSteal || 0) + effect.value;
-          break;
-        case 'armorPen':
-          combatant.armorPen = (combatant.armorPen || 0) + effect.value;
-          break;
-        case 'dmgReduction':
-          combatant.dmgReduction = (combatant.dmgReduction || 0) + effect.value;
-          break;
-        case 'regenPerTurn':
-          combatant.regenPerTurn = (combatant.regenPerTurn || 0) + effect.value;
-          break;
-        case 'shieldOnStart':
-          combatant.shield = Math.round((combatant.maxHp || combatant.hp) * effect.value);
-          break;
-        case 'extraMove':
-          combatant.mov = (combatant.mov || 0) + effect.value;
-          break;
-        case 'accuracy':
-          combatant._accuracy = (combatant._accuracy || 0) + effect.value;
-          break;
-        case 'burnDamage':
-          combatant._burnDamageBoost = (combatant._burnDamageBoost || 0) + effect.value;
-          break;
-        case 'lowHpBonus':
-        case 'trueDamage':
-        case 'execute':
-        case 'backstab':
-        case 'silenceOnHit':
-        case 'stunChance':
-        case 'burnChance':
-        case 'freezeChance':
-        case 'freezeOnCrit':
-        case 'slowOnHit':
-        case 'healOnKill':
-        case 'fullHealOnKill':
-        case 'extraActionOnKill':
-        case 'healAllyOnAttack':
-        case 'fireAura':
-        case 'freezeAura':
-        case 'aoeBurn':
-        case 'burnAll':
-        case 'chainLightning':
-        case 'aoeOnCrit':
-        case 'dmgReflect':
-        case 'firstHitImmunity':
-        case 'invincibleShield':
-        case 'reviveOnce':
-        case 'reviveAllyOnDeath':
-        case 'flyMovement':
-        case 'giantForm':
-        case 'shadowStep':
-        case 'taunt':
-        case 'invisibility':
-        case 'markOnHit':
-        case 'fireShield':
-        case 'allStatsPct':
-        case 'immuneFreeze':
-        case 'immuneSlow':
-        case 'fireResist':
-        case 'frostResist':
-        case 'thunderResist':
-          combatant._equipEffects = combatant._equipEffects || [];
-          combatant._equipEffects.push(effect);
-          break;
-        default:
-          combatant._equipEffects = combatant._equipEffects || [];
-          combatant._equipEffects.push(effect);
-          break;
+      if (eq.extraEffects && Array.isArray(eq.extraEffects)) {
+        for (const sub of eq.extraEffects) {
+          this._applySingleEffect(combatant, sub);
+        }
       }
     }
 
@@ -210,22 +140,51 @@ class EquipmentCore {
           defBonus += eq.stats.def || 0;
           movBonus += eq.stats.mov || 0;
         }
-        if (eq.specialEffect && eq.specialEffect.type === 'allStatsPct') {
-          const pct = eq.specialEffect.value || 0.10;
-          combatant.maxHp = Math.round(combatant.maxHp * (1 + pct));
-          combatant.atk = Math.round(combatant.atk * (1 + pct));
-          combatant.def = Math.round(combatant.def * (1 + pct));
-        }
       }
-      combatant.maxHp += hpBonus;
-      combatant.hp = Math.min(combatant.hp + hpBonus, combatant.maxHp);
-      combatant.atk += atkBonus;
-      combatant.def += defBonus;
-      combatant.mov += movBonus;
+      if (hpBonus > 0 || atkBonus > 0 || defBonus > 0 || movBonus > 0) {
+        combatant.maxHp += hpBonus;
+        combatant.hp = Math.min(combatant.hp + hpBonus, combatant.maxHp);
+        combatant.atk += atkBonus;
+        combatant.def += defBonus;
+        combatant.mov += movBonus;
+      }
     }
+  }
 
-    if (combatant._accuracy) {
-      combatant._accuracyBonus = combatant._accuracy;
+  _applySingleEffect(combatant, effect) {
+    if (!effect) return;
+    switch (effect.type) {
+      case 'critRate':
+        combatant.critRate = (combatant.critRate || 0) + effect.value;
+        break;
+      case 'dodgeChance':
+        combatant.dodgeChance = (combatant.dodgeChance || 0) + effect.value;
+        break;
+      case 'lifeSteal':
+        combatant.lifeSteal = (combatant.lifeSteal || 0) + effect.value;
+        break;
+      case 'dmgReduction':
+        combatant.dmgReduction = (combatant.dmgReduction || 0) + effect.value;
+        break;
+      case 'moveSpeed':
+        combatant.mov = (combatant.mov || 0) + (effect.value || 0.5);
+        break;
+      case 'critDmgBoost':
+        combatant.critDmg = (combatant.critDmg || 1.5) + (effect.value || 0.20);
+        break;
+      case 'rangeBonus':
+        if (combatant.attackRange) {
+          if (Array.isArray(combatant.attackRange)) {
+            combatant.attackRange = [combatant.attackRange[0], combatant.attackRange[1] + (effect.value || 1)];
+          } else {
+            combatant.attackRange += effect.value || 1;
+          }
+        }
+        break;
+      default:
+        combatant._equipEffects = combatant._equipEffects || [];
+        combatant._equipEffects.push(effect);
+        break;
     }
   }
 

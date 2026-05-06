@@ -143,6 +143,30 @@ class BattleViewUI {
       return;
     }
 
+    if (step.type === 'skill') {
+      this.animFx = { type: 'skill', label: step.skill || '技能' };
+      this.draw(this.battleState);
+      this.animIndex++;
+      this.animationTimer = setTimeout(() => { this.animFx = {}; this._animateStep(onComplete); }, this.speed <= 1 ? 250 : 120);
+      return;
+    }
+
+    if (step.type === 'kill') {
+      this.animFx = { type: 'kill', victim: step.victim || '', killer: step.killer || '' };
+      this.draw(this.battleState);
+      this.animIndex++;
+      this.animationTimer = setTimeout(() => { this.animFx = {}; this._animateStep(onComplete); }, this.speed <= 1 ? 300 : 150);
+      return;
+    }
+
+    if (step.type === 'dodge') {
+      this.animFx = { type: 'dodge', defender: step.defender || '' };
+      this.draw(this.battleState);
+      this.animIndex++;
+      this.animationTimer = setTimeout(() => { this.animFx = {}; this._animateStep(onComplete); }, this.speed <= 1 ? 200 : 100);
+      return;
+    }
+
     if (step.type === 'attack') {
       const attacker = step.attackerId ? this._findUnit(step.attackerId) : this._findUnitByName(step.attacker);
       const defender = step.defenderId ? this._findUnit(step.defenderId) : this._findUnitByName(step.defender);
@@ -152,8 +176,8 @@ class BattleViewUI {
       return;
     }
 
-    const atkPos = attacker.position;
-    const defPos = defender.position;
+    const atkPos = Object.assign({}, attacker.position);
+    const defPos = Object.assign({}, defender.position);
     const dx = Math.sign(defPos.x - atkPos.x);
     const dy = Math.sign(defPos.y - atkPos.y);
     const cellSize = this._getCellSize();
@@ -183,6 +207,8 @@ class BattleViewUI {
     return;
     }
 
+    this.animIndex++;
+    this.animationTimer = setTimeout(() => this._animateStep(onComplete), 30);
   }
 
   _getCellSize() {
@@ -317,6 +343,45 @@ class BattleViewUI {
         r.ctx.lineTo(ddx, ddy);
         r.ctx.stroke();
         r.ctx.lineWidth = 1;
+      }
+    }
+
+    if (fx.type === 'skill' && fx.label) {
+      if (r.ctx) {
+        r.ctx.fillStyle = 'rgba(155, 89, 182, 0.5)';
+        r.ctx.fillRect(offsetX, offsetY, cols * cellSize, rows * cellSize);
+        r.ctx.fillStyle = '#f1c40f';
+        r.setFont(14);
+        r.ctx.textAlign = 'center';
+        r.ctx.textBaseline = 'middle';
+        r.ctx.fillText(fx.label, offsetX + cols * cellSize / 2, offsetY + rows * cellSize / 2);
+        r.ctx.textBaseline = 'top';
+      }
+    }
+
+    if (fx.type === 'dodge' && fx.defender) {
+      if (r.ctx) {
+        r.ctx.fillStyle = 'rgba(52, 152, 219, 0.3)';
+        r.ctx.fillRect(offsetX, offsetY, cols * cellSize, rows * cellSize);
+        r.ctx.fillStyle = '#3498db';
+        r.setFont(12);
+        r.ctx.textAlign = 'center';
+        r.ctx.textBaseline = 'middle';
+        r.ctx.fillText('闪避!', offsetX + cols * cellSize / 2, offsetY + rows * cellSize / 2);
+        r.ctx.textBaseline = 'top';
+      }
+    }
+
+    if (fx.type === 'kill' && fx.victim) {
+      if (r.ctx) {
+        r.ctx.fillStyle = 'rgba(231, 76, 60, 0.4)';
+        r.ctx.fillRect(offsetX, offsetY, cols * cellSize, rows * cellSize);
+        r.ctx.fillStyle = '#e74c3c';
+        r.setFont(14);
+        r.ctx.textAlign = 'center';
+        r.ctx.textBaseline = 'middle';
+        r.ctx.fillText('击杀!', offsetX + cols * cellSize / 2, offsetY + rows * cellSize / 2);
+        r.ctx.textBaseline = 'top';
       }
     }
 

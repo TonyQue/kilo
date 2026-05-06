@@ -33,7 +33,6 @@ class MainMenuUI {
       { text: '👤  我的棋子', cb: 'openPieces', color: '#2980b9' },
       { text: '📋  任 务 中 心', cb: 'openTasks', color: '#27ae60' },
       { text: '🏆  排 行 榜', cb: 'openRanking', color: '#f39c12' },
-      { text: '🛡️  装 备 系 统', cb: 'openEquipment', color: '#e67e22' },
     ];
 
     for (const btn of mainBtns) {
@@ -71,7 +70,6 @@ class MainMenuUI {
       '  [3] 👤  我的棋子',
       '  [4] 📋  任务中心',
       '  [5] 🏆  排行榜',
-      '  [6] 🛡️  装备系统',
       '',
       '═══════════════════════════════════════',
       '',
@@ -100,7 +98,6 @@ class MainMenuUI {
       '3': 'openPieces',
       '4': 'openTasks',
       '5': 'openRanking',
-      '6': 'openEquipment'
     };
     const action = actions[key];
     if (action && this.callbacks[action]) {

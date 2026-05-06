@@ -10,32 +10,20 @@
     {
       "name": "battle",
       "root": "subpackage-battle/",
-      "pages": [
-        "pages/battle-view",
-        "pages/battle-result"
-      ],
       "independent": true
     },
     {
       "name": "gacha",
       "root": "subpackage-gacha/",
-      "pages": [
-        "pages/gacha-main",
-        "pages/gacha-collection"
-      ],
       "independent": true
     },
     {
       "name": "social",
-      "root": "subpackage-social/",
-      "pages": [
-        "pages/ranking",
-        "pages/friends"
-      ]
+      "root": "subpackage-social/"
     }
   ],
   "preloadRule": {
-    "pages/index": {
+    "game.js": {
       "network": "all",
       "packages": ["battle", "gacha"]
     }
